@@ -9,7 +9,7 @@ Students will explore and use techniques like subqueries, window functions, Comm
 # **1. Using Query Data**
  a. Display the first_name and last_name of actors whose first_name is "Jennifer", "Nick", or "Ed".
 
- ```
+ ```sql
 select a.first_name, a.last_name   
 from actor a 
 where a.first_name = 'Jennifer' 
@@ -20,7 +20,7 @@ This query correctly retrieves 7 actors whose first name is "Jennifer", "Nick", 
 
  b.Calculate the total payment (amount) for each payment_id whose total is more than 5.99.
 
-```
+```sql
 select p.customer_id, p.payment_id,c.first_name,c.last_name,  sum(p.amount ) as total_pembayaran 
 from payment p 
 join customer c on p.customer_id = c.customer_id  
@@ -30,7 +30,7 @@ order by total_pembayaran desc;
 ```
 c. Calculate the amount with a total of more than 5.99
 
-```
+```sql
 with jumlahamount_higher5 as 
 	(select p.payment_id , sum(p.amount ) as jumlah_pembayaran 
 from payment p 
@@ -49,7 +49,7 @@ d. Group the films by duration into 4 categories:
 -  72-86 minutes
 -  Under 72 minutes
 
-```
+```sql
 select 
 	f.film_id ,
 	f.title,
@@ -64,7 +64,7 @@ order by f.film_id asc
 ```
 
  E. To check the number of films in each category based on their duration
- ```
+ ```sql
 with length_category as (
     select 
         f.film_id,
@@ -94,7 +94,7 @@ This classification effectively segments films based on their length, allowing f
  
  F. Join the data from the rental and payment tables to display rental_id, rental_date, payment_id, and amount, ordered by amount in ascending order.
 
- ```
+ ```sql
 select r.rental_id,r.rental_date, p.payment_id, p.amount from rental r 
 join payment p 
 	on r.rental_id = p.rental_id
@@ -104,7 +104,7 @@ order by p.amount asc;
 This query joins the rental and payment tables and sorts the results by amount in ascending order.
 
 G.Use UNION to combine addresses with city_id = 42 and city_id = 300.
-```
+```sql
 SELECT address_id, address, city_id
 FROM address
 WHERE city_id = 42
@@ -118,7 +118,7 @@ This query uses UNION to combine addresses with city_id = 42 and city_id = 300. 
 # **2. to use Subquery**
 
 a. Display the names of customers who have made transactions with an amount greater than the average transaction in the payment table.
-```
+```sql
 select 
 	c.customer_id,
 	concat(c.first_name, ' ', c.last_name )  as nama_pelanggan
@@ -132,7 +132,7 @@ order by c.customer_id asc;
 This query displays customers who have made transactions with an amount greater than the average payment. The insight mentions that the average transaction is 4.20.
 
 b.Get a list of films that have a longer duration than the average duration of all films in the film table.
-```
+```sql
 select f.film_id, f.title, f.length  from film f 
 where f.length > (select avg(f2.length) from film f2 )
 order by f.length asc;
@@ -140,7 +140,7 @@ order by f.length asc;
 This query returns films that have a longer duration than the average film duration, with the average duration being 115 minutes.
 
 c. To display actors who have only starred in one film in the database,
-```
+```sql
 SELECT a.actor_id, a.first_name, a.last_name
 FROM actor a
 WHERE a.actor_id in (
@@ -154,7 +154,7 @@ This query displays actors who have starred in only one film. The result shows 1
 # **3. Using Window Functions**
 
 a. Use RANK() to determine the ranking of films based on rental_rate.
-```
+```sql
 SELECT 
 	f.film_id,
 	f.title, 
@@ -166,7 +166,7 @@ This query ranks films based on their rental_rate. The ranking is determined as 
 
 b.Use DENSE_RANK() to determine the ranking of customers.
 
-```
+```sql
 SELECT c.customer_id, c.first_name, c.last_name, 
        COUNT(p.payment_id) AS total_transactions,
        DENSE_RANK() OVER (ORDER BY COUNT(p.payment_id) DESC) AS rank
@@ -178,7 +178,7 @@ ORDER BY rank;
 This query ranks customers based on their total transactions. The top customer has 45 transactions, with the others following in order of transaction count.
 
 C. Use ROW_NUMBER() to sequentially number a list of movies based on release_year.
-```
+```sql
 select 
 	f.film_id, 
 	f.title,
@@ -190,7 +190,7 @@ This query assigns a row number to films based on their release year, starting f
 
 # **4. Using Common Table Expressions (CTE)**
 a. Use CTE to create a list of customers who have made more than 10 transactions.
-```
+```sql
 with customer_list as(
 	select 
 		c.customer_id,
@@ -208,7 +208,7 @@ where total_transaksi >10;
 This query uses CTE (Common Table Expression) to get a list of customers who have made more than 10 transactions. Result: 597 customers meet this criterion.
 
 b. Use CTE to get a list of films with the highest number of rentals.
-```
+```sql
 with film_rental_count as(
 	select 
 		f.film_id,
@@ -230,7 +230,7 @@ a. Create a query that groups films based on their rental_rate:
 - If rental_rate is greater than 4, categorize as "Premium"
 - If rental_rate is between 2 and 4, categorize as "Regular"
 - If rental_rate is less than 2, categorize as "Budget"
-```
+```sql
 select 
 	f.film_id, f.title, f.rental_rate,
 	case 
@@ -246,7 +246,7 @@ b.Create a query that groups customers based on their total transactions:
 - Customers with total transactions over $100 are categorized as "High Value Customer"
 - Customers with transactions between $50-$100 are categorized as "Medium Value Customer"
 - Customers with transactions under $50 are categorized as "Low Value Customer"
-```
+```sql
 select 
 	c.customer_id ,
 	p.payment_id, 
